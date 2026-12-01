@@ -1,0 +1,412 @@
+{
+  "dataset_rows": 1500,
+  "train_rows": 1200,
+  "test_rows": 300,
+  "note": "Synthetic data; results do not reflect clinical performance.",
+  "xgboost": {
+    "model": "XGBoost",
+    "accuracy": 0.89,
+    "macro_f1": 0.8878,
+    "weighted_f1": 0.8878,
+    "per_class": {
+      "Allergic rhinitis": {
+        "precision": 0.9285714285714286,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.896551724137931,
+        "support": 30.0
+      },
+      "Anxiety-related symptoms": {
+        "precision": 0.9333333333333333,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9333333333333333,
+        "support": 30.0
+      },
+      "Bronchitis": {
+        "precision": 0.8333333333333334,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.8333333333333334,
+        "support": 30.0
+      },
+      "COVID-19-like illness": {
+        "precision": 0.9,
+        "recall": 0.9,
+        "f1-score": 0.9,
+        "support": 30.0
+      },
+      "Common cold": {
+        "precision": 0.875,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9032258064516129,
+        "support": 30.0
+      },
+      "Flu": {
+        "precision": 0.7714285714285715,
+        "recall": 0.9,
+        "f1-score": 0.8307692307692308,
+        "support": 30.0
+      },
+      "Gastroenteritis": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1-score": 0.967741935483871,
+        "support": 30.0
+      },
+      "Migraine": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1-score": 0.967741935483871,
+        "support": 30.0
+      },
+      "Strep throat": {
+        "precision": 0.8709677419354839,
+        "recall": 0.9,
+        "f1-score": 0.8852459016393442,
+        "support": 30.0
+      },
+      "Viral infection": {
+        "precision": 0.95,
+        "recall": 0.6333333333333333,
+        "f1-score": 0.76,
+        "support": 30.0
+      },
+      "accuracy": 0.89,
+      "macro avg": {
+        "precision": 0.8937634408602151,
+        "recall": 0.89,
+        "f1-score": 0.8877943200632528,
+        "support": 300.0
+      },
+      "weighted avg": {
+        "precision": 0.8937634408602151,
+        "recall": 0.89,
+        "f1-score": 0.8877943200632528,
+        "support": 300.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        26,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        28,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        25,
+        3,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        2,
+        27,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        28,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        27,
+        0,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        27,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        0,
+        0,
+        5,
+        1,
+        1,
+        1,
+        19
+      ]
+    ]
+  },
+  "random_forest": {
+    "model": "Random Forest",
+    "accuracy": 0.8833,
+    "macro_f1": 0.8817,
+    "weighted_f1": 0.8817,
+    "per_class": {
+      "Allergic rhinitis": {
+        "precision": 0.84375,
+        "recall": 0.9,
+        "f1-score": 0.8709677419354839,
+        "support": 30.0
+      },
+      "Anxiety-related symptoms": {
+        "precision": 0.9333333333333333,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9333333333333333,
+        "support": 30.0
+      },
+      "Bronchitis": {
+        "precision": 0.84375,
+        "recall": 0.9,
+        "f1-score": 0.8709677419354839,
+        "support": 30.0
+      },
+      "COVID-19-like illness": {
+        "precision": 0.9310344827586207,
+        "recall": 0.9,
+        "f1-score": 0.9152542372881356,
+        "support": 30.0
+      },
+      "Common cold": {
+        "precision": 0.8928571428571429,
+        "recall": 0.8333333333333334,
+        "f1-score": 0.8620689655172413,
+        "support": 30.0
+      },
+      "Flu": {
+        "precision": 0.7741935483870968,
+        "recall": 0.8,
+        "f1-score": 0.7868852459016393,
+        "support": 30.0
+      },
+      "Gastroenteritis": {
+        "precision": 0.9354838709677419,
+        "recall": 0.9666666666666667,
+        "f1-score": 0.9508196721311475,
+        "support": 30.0
+      },
+      "Migraine": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1-score": 0.967741935483871,
+        "support": 30.0
+      },
+      "Strep throat": {
+        "precision": 0.9032258064516129,
+        "recall": 0.9333333333333333,
+        "f1-score": 0.9180327868852459,
+        "support": 30.0
+      },
+      "Viral infection": {
+        "precision": 0.8333333333333334,
+        "recall": 0.6666666666666666,
+        "f1-score": 0.7407407407407407,
+        "support": 30.0
+      },
+      "accuracy": 0.8833333333333333,
+      "macro avg": {
+        "precision": 0.8828461518088881,
+        "recall": 0.8833333333333334,
+        "f1-score": 0.8816812401152321,
+        "support": 300.0
+      },
+      "weighted avg": {
+        "precision": 0.8828461518088883,
+        "recall": 0.8833333333333333,
+        "f1-score": 0.8816812401152322,
+        "support": 300.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        27,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        28,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        27,
+        2,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        2,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        4,
+        0,
+        0,
+        0,
+        25,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        24,
+        0,
+        0,
+        2,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        29,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        28,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        0,
+        6,
+        1,
+        1,
+        0,
+        20
+      ]
+    ]
+  }
+}

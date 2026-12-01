@@ -1,0 +1,74 @@
+"""Hybrid orchestration: NLP -> routing -> XGBoost (supported symptoms only) and/or RAG (unsupported) -> safety screen.
+The existing model and its 20-feature order are untouched. Unsupported symptoms are NEVER passed to XGBoost."""
+import logging
+from model import predict as M
+from nlp import extractor
+from rag import retriever, llm
+from rag.store import NOT_FOUND
+from safety import emergency
+
+log = logging.getLogger(__name__)
+MAX_SELECTED = 20
+
+LIMITS = {
+ "xgboost_only": ["Condition scores come from a model trained on a small synthetic dataset covering 20 symptoms and 10 labels. They are model scores, not clinically validated probabilities."],
+ "rag_only": ["None of your recognised symptoms are supported by the prediction model, so no condition scores are shown. Only general information from medical sources is provided; it does not identify what is causing your symptoms."],
+ "hybrid": ["Condition scores use ONLY the symptoms the model supports. The other symptoms you described were not used in the scores; they are covered by the source information below.",
+            "Model scores come from a small synthetic dataset and are not clinically validated probabilities."],
+ "none": [],
+}
+
+def validate_request(data):
+    """Returns (clean, error). Server-side validation of the /api/analyze body."""
+    if not isinstance(data, dict): return None, "Invalid request"
+    text = data.get("text", "")
+    sel = data.get("symptoms", [])
+    conf = data.get("confirmations", {})
+    if text is None: text = ""
+    if not isinstance(text, str): return None, "Symptom description must be text"
+    if len(text) > extractor.MAX_TEXT: return None, f"Symptom description is too long (max {extractor.MAX_TEXT} characters)"
+    if not isinstance(sel, list) or len(sel) > MAX_SELECTED or any(not isinstance(s, str) for s in sel): return None, "Selected symptoms must be a list of names"
+    if not isinstance(conf, dict) or len(conf) > 50 or any(not isinstance(k, str) or not isinstance(v, str) or len(k) > 120 or len(v) > 80 for k, v in conf.items()): return None, "Invalid confirmations"
+    lookup = {s.lower(): s for s in M.supported_symptoms()}
+    bad = [s[:40] for s in sel if s.strip().lower() not in lookup]
+    if bad: return None, "Unsupported selected symptoms: " + ", ".join(bad)
+    sel = [lookup[s.strip().lower()] for s in sel]
+    if not text.strip() and not sel: return None, "Please enter at least one symptom"
+    return {"text": text.strip(), "selected": sel, "confirmations": conf}, None
+
+def _public_symptom(s):
+    return {k: s.get(k) for k in ("name", "supported", "method", "confidence", "matched_text", "severity", "duration", "source")}
+
+def analyze(clean, top_k=5):
+    """Full pipeline. Returns a JSON-able dict with status 'needs_confirmation' | 'ok' | 'no_symptoms'."""
+    ext = extractor.extract(clean["text"], clean["selected"])
+    accepted, pending = extractor.resolve(ext, clean["confirmations"])
+    # safety screen runs on the raw text immediately, even while confirmations are pending
+    safety = emergency.evaluate(clean["text"], accepted)
+    base = {"input_text": clean["text"], "emergency": safety, "negated": ext["negated"], "duplicates": ext["duplicates"], "notes": ext["notes"]}
+    if pending:
+        return {**base, "status": "needs_confirmation", "pending": pending, "symptoms": [_public_symptom(s) for s in accepted], "route": "pending"}
+    if not accepted:
+        return {**base, "status": "no_symptoms", "route": "none", "symptoms": [], "pending": [],
+                "message": "We couldn't recognise any symptoms in your description. Try naming them directly (for example “cough and fever for 2 days”), or pick from the checklist."}
+    supported = [s for s in accepted if s["supported"]]; unsupported = [s for s in accepted if not s["supported"]]
+    route = "hybrid" if supported and unsupported else "xgboost_only" if supported else "rag_only"
+    out = {**base, "status": "ok", "route": route, "pending": [], "symptoms": [_public_symptom(s) for s in accepted],
+           "model_symptoms": [s["name"] for s in supported], "unsupported_symptoms": [s["name"] for s in unsupported],
+           "results": [], "model": None, "knowledge": [], "limitations": list(LIMITS[route])}
+    if supported:
+        pred = M.predict([s["name"] for s in supported], top_k=top_k)       # fixed feature order handled inside the model service
+        out["results"], out["model"] = pred["results"], pred["model"]
+    for s in unsupported:
+        info = retriever.retrieve(s["name"])
+        entry = {"symptom": s["name"], "severity": s.get("severity"), "duration": s.get("duration"), "found": info["found"], "passages": info["passages"],
+                 "message": info["message"] or None, "summary": None}
+        if info["found"]:
+            entry["summary"] = llm.summarize(s["name"], info["passages"])
+            if entry["summary"]: entry["summary_note"] = "AI-generated by a local model from the passages shown; always check the sources."
+        else:
+            entry["message"] = NOT_FOUND
+            if info.get("error"): out["limitations"].append(f"Live source lookup was unavailable while checking “{s['name']}”.")
+        out["knowledge"].append(entry)
+    if safety["level"] != "none": out["limitations"].append("An emergency/urgent warning was raised by the safety screen; see the warning at the top of the results.")
+    return out
